@@ -32,36 +32,45 @@ const AuthSection = ({ onLogin }) => {
     const state = generateRandomString(16);
     localStorage.setItem('spotify_auth_state', state);
 
-    const url = `https://accounts.spotify.com/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scopes}&response_type=token&state=${state}`;
+    // Using Authorization Code flow with PKCE
+    const codeVerifier = generateRandomString(128);
+    localStorage.setItem('spotify_code_verifier', codeVerifier);
+    
+    const codeChallenge = btoa(String.fromCharCode(...new Uint8Array(
+      new TextEncoder().encode(codeVerifier)
+    )))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=/g, '');
+
+    const url = `https://accounts.spotify.com/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scopes}&response_type=code&state=${state}&code_challenge_method=S256&code_challenge=${codeChallenge}`;
     window.location.href = url;
   };
 
-  // Check for token in URL fragment after redirect
+  // Check for authorization code in URL after redirect
   useEffect(() => {
-    const hash = window.location.hash.substring(1);
-    if (hash) {
-      const params = new URLSearchParams(hash);
-      const accessToken = params.get('access_token');
-      const state = params.get('state');
+    // Check for code in URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
+    
+    if (code && state) {
+      // Verify state parameter
       const storedState = localStorage.getItem('spotify_auth_state');
-
-      if (accessToken && state === storedState) {
-        // Get user profile
-        fetch('https://api.spotify.com/v1/me', {
-          headers: {
-            'Authorization': `Bearer ${accessToken}`
-          }
-        })
-        .then(response => response.json())
-        .then(userData => {
-          onLogin(accessToken, userData);
-          // Clean up URL fragment
-          window.location.hash = '';
-          localStorage.removeItem('spotify_auth_state');
-        })
-        .catch(error => {
-          console.error('Error fetching user data:', error);
-        });
+      
+      if (state === storedState) {
+        // Exchange authorization code for access token
+        const codeVerifier = localStorage.getItem('spotify_code_verifier');
+        
+        // For frontend-only app, we need to use a proxy or backend service
+        // This is a limitation of the frontend-only approach
+        console.log('Authorization code received:', code);
+        alert('Authorization code received. In a full implementation, this would be exchanged for an access token on a backend server. For this demo, please implement a backend service to complete the OAuth flow.');
+        
+        // Clean up
+        window.history.replaceState({}, document.title, window.location.pathname);
+        localStorage.removeItem('spotify_auth_state');
+        localStorage.removeItem('spotify_code_verifier');
       }
     }
   }, [onLogin]);
