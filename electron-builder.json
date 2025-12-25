@@ -1,0 +1,26 @@
+{
+  "appId": "com.example.10xspotify",
+  "productName": "10xSpotify",
+  "directories": {
+    "output": "dist-electron"
+  },
+  "files": [
+    "dist/**/*",
+    "electron-main.js",
+    "preload.js",
+    "package.json"
+  ],
+  "publish": null,
+  "win": {
+    "target": "nsis",
+    "icon": "assets/spotify logo.jpg"
+  },
+  "mac": {
+    "target": "dmg",
+    "icon": "assets/spotify logo.jpg"
+  },
+  "linux": {
+    "target": "AppImage",
+    "icon": "assets/spotify logo.jpg"
+  }
+}
