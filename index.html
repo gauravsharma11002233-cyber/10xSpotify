@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10xSpotify - Enhanced Music Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .app-header h1 {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #1db9f0, #6be8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70vh;
+        }
+
+        .auth-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 2rem;
+            background: rgba(25, 25, 25, 0.8);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .auth-content h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #1db9f0, #6be8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .auth-content p {
+            font-size: 1.2rem;
+            color: #b3b3b3;
+            margin-bottom: 2rem;
+        }
+
+        .spotify-login-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background-color: #1db9f0;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            transition: background-color 0.3s;
+            font-weight: bold;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .spotify-login-btn:hover {
+            background-color: #6be8ff;
+        }
+
+        .features-list {
+            text-align: left;
+            margin-top: 2rem;
+        }
+
+        .features-list h2 {
+            color: #1db9f0;
+            margin-bottom: 1rem;
+        }
+
+        .features-list ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .features-list li {
+            padding: 0.5rem 0;
+            color: #b3b3b3;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .features-list li::before {
+            content: "•";
+            color: #1db9f0;
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        .player-container {
+            display: none;
+        }
+
+        .player-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(25, 25, 25, 0.7);
+            border-radius: 12px;
+        }
+
+        .search-section {
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 24px;
+            border: 1px solid #333;
+            background: #121212;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #1db9f0;
+        }
+
+        .main-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .control-btn, .play-btn {
+            background: none;
+            border: none;
+            color: #b3b3b3;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            margin: 0 5px;
+        }
+
+        .control-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .play-btn {
+            background-color: #1db9f0;
+            color: white;
+            font-size: 1rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .play-btn:hover {
+            background-color: #6be8ff;
+            transform: scale(1.1);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 150px;
+        }
+
+        .volume-icon {
+            font-size: 1.2rem;
+        }
+
+        .volume-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 5px;
+            border-radius: 5px;
+            background: #535353;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #1db9f0;
+            cursor: pointer;
+        }
+
+        .player-info {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .current-track {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .track-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 8px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .track-details h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .track-details p {
+            color: #b3b3b3;
+            font-size: 1.1rem;
+        }
+
+        .no-track {
+            font-size: 1.2rem;
+            color: #b3b3b3;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 5px;
+            background: #535353;
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #1db9f0;
+            transition: width 0.1s linear;
+        }
+
+        .progress-time {
+            font-size: 0.9rem;
+            color: #b3b3b3;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .devices-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(25, 25, 25, 0.7);
+            border-radius: 12px;
+        }
+
+        .devices-section h3 {
+            margin-bottom: 1rem;
+            color: #1db9f0;
+        }
+
+        .device-select {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #121212;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .content-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            flex: 1;
+        }
+
+        .search-results, .playlists-section {
+            background: rgba(25, 25, 25, 0.7);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .content-section h3 {
+            color: #1db9f0;
+            margin-bottom: 1rem;
+        }
+
+        .tracks-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .track-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .track-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .track-image-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 4px;
+        }
+
+        .track-info h4 {
+            margin-bottom: 0.2rem;
+        }
+
+        .track-info p {
+            color: #b3b3b3;
+            font-size: 0.9rem;
+        }
+
+        .playlists-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .playlist-item {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .playlist-item:hover {
+            transform: scale(1.05);
+        }
+
+        .playlist-image {
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            object-fit: cover;
+        }
+
+        @media (max-width: 768px) {
+            .player-controls {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .content-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-section {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <h1>10xSpotify</h1>
+            <div class="user-info">
+                <span id="user-name">Guest</span>
+            </div>
+        </header>
+        
+        <div id="auth-section" class="auth-container">
+            <div class="auth-content">
+                <h1>10xSpotify</h1>
+                <p>A powerful music player with enhanced features</p>
+                <button onclick="loginWithSpotify()" class="spotify-login-btn">
+                    <span class="spotify-logo-text">Spotify</span>
+                    Login with Spotify
+                </button>
+                <div class="features-list">
+                    <h2>Enhanced Features:</h2>
+                    <ul>
+                        <li>Advanced playback controls</li>
+                        <li>Smart playlist recommendations</li>
+                        <li>Audio visualization</li>
+                        <li>Cross-platform synchronization</li>
+                        <li>Offline mode</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div id="player-section" class="player-container">
+            <div class="player-controls">
+                <div class="search-section">
+                    <input
+                        type="text"
+                        placeholder="Search for songs, artists, albums..."
+                        id="search-input"
+                        class="search-input"
+                        oninput="searchTracks()"
+                    />
+                </div>
+                
+                <div class="main-controls">
+                    <button onclick="skipPrevious()" class="control-btn">
+                        <i class="icon">⏮</i>
+                    </button>
+                    
+                    <button onclick="togglePlay()" id="play-btn" class="play-btn">
+                        ▶
+                    </button>
+                    
+                    <button onclick="skipNext()" class="control-btn">
+                        <i class="icon">⏭</i>
+                    </button>
+                </div>
+                
+                <div class="volume-control">
+                    <span class="volume-icon">🔊</span>
+                    <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        value="0.5"
+                        onchange="setVolume(this.value)"
+                        class="volume-slider"
+                    />
+                </div>
+            </div>
+            
+            <div class="player-info">
+                <div class="current-track">
+                    <img 
+                        src="https://placehold.co/150" 
+                        alt="Album Art" 
+                        class="track-image"
+                        id="track-image"
+                    />
+                    <div class="track-details">
+                        <h3 id="track-name">Track Name</h3>
+                        <p id="track-artist">Artist Name</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <span class="progress-time" id="progress-time">0:00</span>
+                <div class="progress-bar">
+                    <div 
+                        class="progress-fill" 
+                        id="progress-fill"
+                        style="width: 0%"
+                    ></div>
+                </div>
+                <span class="progress-time" id="duration-time">0:00</span>
+            </div>
+            
+            <div class="devices-section">
+                <h3>Select Device</h3>
+                <select 
+                    id="device-select"
+                    class="device-select"
+                >
+                    <option value="">No devices available</option>
+                </select>
+            </div>
+            
+            <div class="content-section">
+                <div class="search-results">
+                    <h3>Search Results</h3>
+                    <div class="tracks-list" id="search-results">
+                        <p>No search results yet</p>
+                    </div>
+                </div>
+                
+                <div class="playlists-section">
+                    <h3>Your Playlists</h3>
+                    <div class="playlists-grid" id="playlists-grid">
+                        <p>Loading playlists...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Spotify API configuration
+        const clientId = 'a43cd3a475f44520a98f9752b3eee688'; // Your actual client ID
+        const redirectUri = 'http://127.0.0.1:8000/callback'; // Updated redirect URI
+        const scopes = [
+            'user-read-private',
+            'user-read-email',
+            'user-modify-playback-state',
+            'user-read-playback-state',
+            'user-read-currently-playing',
+            'user-read-recently-played',
+            'user-top-read',
+            'streaming',
+            'playlist-read-private',
+            'playlist-read-collaborative'
+        ].join('%20');
+
+        // Check for token in URL fragment after redirect
+        window.onload = function() {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                const params = new URLSearchParams(hash);
+                const accessToken = params.get('access_token');
+                const state = params.get('state');
+                const storedState = localStorage.getItem('spotify_auth_state');
+
+                if (accessToken && state === storedState) {
+                    // Store the token
+                    localStorage.setItem('spotify_access_token', accessToken);
+                    
+                    // Get user profile
+                    fetch('https://api.spotify.com/v1/me', {
+                        headers: {
+                            'Authorization': `Bearer ${accessToken}`
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(userData => {
+                        document.getElementById('user-name').textContent = userData.display_name || 'User';
+                        showPlayer();
+                        // Clean up URL fragment
+                        window.location.hash = '';
+                        localStorage.removeItem('spotify_auth_state');
+                    })
+                    .catch(error => {
+                        console.error('Error fetching user data:', error);
+                    });
+                }
+            } else if (localStorage.getItem('spotify_access_token')) {
+                // User is already logged in
+                showPlayer();
+            }
+        };
+
+        // Generate a random state parameter for security
+        function generateRandomString(length) {
+            let text = '';
+            const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            for (let i = 0; i < length; i++) {
+                text += possible.charAt(Math.floor(Math.random() * possible.length));
+            }
+            return text;
+        }
+
+        function loginWithSpotify() {
+            const state = generateRandomString(16);
+            localStorage.setItem('spotify_auth_state', state);
+
+            const url = `https://accounts.spotify.com/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scopes}&response_type=token&state=${state}`;
+            window.location.href = url;
+        }
+
+        function showPlayer() {
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('player-section').style.display = 'block';
+            
+            // Load playlists
+            loadPlaylists();
+        }
+
+        function loadPlaylists() {
+            const accessToken = localStorage.getItem('spotify_access_token');
+            if (!accessToken) return;
+            
+            fetch('https://api.spotify.com/v1/me/playlists?limit=6', {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const playlistsGrid = document.getElementById('playlists-grid');
+                playlistsGrid.innerHTML = '';
+                
+                if (data.items && data.items.length > 0) {
+                    data.items.forEach(playlist => {
+                        const playlistItem = document.createElement('div');
+                        playlistItem.className = 'playlist-item';
+                        playlistItem.innerHTML = `
+                            <img 
+                                src="${playlist.images[0]?.url || 'https://placehold.co/200'}" 
+                                alt="${playlist.name}" 
+                                class="playlist-image"
+                            />
+                            <h4>${playlist.name}</h4>
+                        `;
+                        playlistsGrid.appendChild(playlistItem);
+                    });
+                } else {
+                    playlistsGrid.innerHTML = '<p>No playlists found</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching playlists:', error);
+                document.getElementById('playlists-grid').innerHTML = '<p>Error loading playlists</p>';
+            });
+        }
+
+        function searchTracks() {
+            const query = document.getElementById('search-input').value;
+            if (!query) {
+                document.getElementById('search-results').innerHTML = '<p>No search results yet</p>';
+                return;
+            }
+            
+            const accessToken = localStorage.getItem('spotify_access_token');
+            if (!accessToken) return;
+            
+            fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track&limit=10`, {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const searchResults = document.getElementById('search-results');
+                searchResults.innerHTML = '';
+                
+                if (data.tracks.items && data.tracks.items.length > 0) {
+                    data.tracks.items.forEach(track => {
+                        const trackItem = document.createElement('div');
+                        trackItem.className = 'track-item';
+                        trackItem.innerHTML = `
+                            <img 
+                                src="${track.album.images[0]?.url || 'https://placehold.co/50'}" 
+                                alt="${track.name}" 
+                                class="track-image-small"
+                            />
+                            <div class="track-info">
+                                <h4>${track.name}</h4>
+                                <p>${track.artists.map(artist => artist.name).join(', ')}</p>
+                            </div>
+                        `;
+                        trackItem.onclick = () => playTrack(track.uri);
+                        searchResults.appendChild(trackItem);
+                    });
+                } else {
+                    searchResults.innerHTML = '<p>No tracks found</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error searching tracks:', error);
+                document.getElementById('search-results').innerHTML = '<p>Error searching tracks</p>';
+            });
+        }
+
+        function playTrack(trackUri) {
+            alert('To play this track, please use the full application with Node.js installed. This demo only shows the UI.');
+        }
+
+        function togglePlay() {
+            const playBtn = document.getElementById('play-btn');
+            if (playBtn.textContent === '▶') {
+                playBtn.textContent = '⏸';
+            } else {
+                playBtn.textContent = '▶';
+            }
+        }
+
+        function skipNext() {
+            alert('To skip tracks, please use the full application with Node.js installed. This demo only shows the UI.');
+        }
+
+        function skipPrevious() {
+            alert('To skip tracks, please use the full application with Node.js installed. This demo only shows the UI.');
+        }
+
+        function setVolume(volume) {
+            console.log('Setting volume to:', volume);
+        }
+    </script>
+</body>
+</html>
