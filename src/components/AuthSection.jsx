@@ -4,7 +4,7 @@ import './AuthSection.css'
 const AuthSection = ({ onLogin }) => {
   // Spotify API configuration
   const clientId = 'a43cd3a475f44520a98f9752b3eee688'; // Your actual client ID
-  const redirectUri = process.env.REACT_APP_REDIRECT_URI || 'http://localhost:8000'; // Production URL can be set in environment
+  const redirectUri = process.env.REACT_APP_REDIRECT_URI || 'https://10x-spotify.vercel.app'; // Production URL for Vercel deployment
   const scopes = [
     'user-read-private',
     'user-read-email',
