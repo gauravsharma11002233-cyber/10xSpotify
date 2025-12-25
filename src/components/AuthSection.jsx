@@ -62,15 +62,45 @@ const AuthSection = ({ onLogin }) => {
         // Exchange authorization code for access token
         const codeVerifier = localStorage.getItem('spotify_code_verifier');
         
-        // For frontend-only app, we need to use a proxy or backend service
-        // This is a limitation of the frontend-only approach
-        console.log('Authorization code received:', code);
-        alert('Authorization code received. In a full implementation, this would be exchanged for an access token on a backend server. For this demo, please implement a backend service to complete the OAuth flow.');
-        
-        // Clean up
-        window.history.replaceState({}, document.title, window.location.pathname);
-        localStorage.removeItem('spotify_auth_state');
-        localStorage.removeItem('spotify_code_verifier');
+        // Call our backend API to exchange the code for a token
+        fetch('/api/spotify-token', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            code,
+            codeVerifier
+          })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.access_token) {
+            // Get user profile
+            fetch('https://api.spotify.com/v1/me', {
+              headers: {
+                'Authorization': `Bearer ${data.access_token}`
+              }
+            })
+            .then(response => response.json())
+            .then(userData => {
+              onLogin(data.access_token, userData);
+              // Clean up
+              const cleanUrl = window.location.origin + window.location.pathname;
+              window.history.replaceState({}, document.title, cleanUrl);
+              localStorage.removeItem('spotify_auth_state');
+              localStorage.removeItem('spotify_code_verifier');
+            })
+            .catch(error => {
+              console.error('Error fetching user data:', error);
+            });
+          } else {
+            console.error('Token exchange failed:', data);
+          }
+        })
+        .catch(error => {
+          console.error('Error exchanging code for token:', error);
+        });
       }
     }
   }, [onLogin]);
